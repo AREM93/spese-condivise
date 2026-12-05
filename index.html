@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=851ad106-6000-4bc2-af49-8510cc327584
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Spese Condivise — Adriano &amp; Giulia</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- iOS / iPad: apribile dalla home come web app -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Spese A&amp;G" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ============== SCHERMATA LOGIN ============== -->
+  <section id="screen-login" class="screen screen--login active">
+    <div class="login-card">
+      <div class="login-logo">A&amp;G</div>
+      <h1>Spese Condivise</h1>
+      <p class="login-sub">Adriano &amp; Giulia</p>
+      <form id="login-form" autocomplete="off">
+        <input
+          id="login-password"
+          type="password"
+          inputmode="numeric"
+          placeholder="Password"
+          aria-label="Password"
+          autocomplete="current-password"
+        />
+        <button type="submit" class="btn btn--primary btn--block">Entra</button>
+        <p id="login-error" class="login-error" hidden>Password errata</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============== APP (visibile dopo login) ============== -->
+  <main id="app" class="app" hidden>
+
+    <!-- ---------- HOME ---------- -->
+    <section id="screen-home" class="screen active">
+      <header class="topbar">
+        <h1 class="topbar__title">Spese Condivise</h1>
+        <button id="btn-add" class="fab" aria-label="Aggiungi spesa">+</button>
+      </header>
+
+      <div class="balances">
+        <div class="balance-card" id="balance-adriano">
+          <span class="balance-card__name">Adriano</span>
+          <span class="balance-card__value">—</span>
+          <span class="balance-card__label">saldo</span>
+        </div>
+        <div class="balance-card" id="balance-giulia">
+          <span class="balance-card__name">Giulia</span>
+          <span class="balance-card__value">—</span>
+          <span class="balance-card__label">saldo</span>
+        </div>
+      </div>
+
+      <div id="result-banner" class="result-banner">Caricamento…</div>
+      <p id="storage-note" class="storage-note" hidden></p>
+
+      <div class="section-head">
+        <h2>Ultime spese</h2>
+      </div>
+      <ul id="recent-list" class="expense-list"></ul>
+      <p id="recent-empty" class="empty-state" hidden>Nessuna spesa registrata.</p>
+    </section>
+
+    <!-- ---------- GRAFICI ---------- -->
+    <section id="screen-charts" class="screen">
+      <header class="topbar topbar--sub">
+        <h1 class="topbar__title">Grafici</h1>
+      </header>
+      <div class="chart-block">
+        <h2>Andamento cumulato</h2>
+        <div class="chart-wrap"><canvas id="chart-cumulative"></canvas></div>
+      </div>
+      <div class="chart-block">
+        <h2>Totale anticipato</h2>
+        <div class="chart-wrap"><canvas id="chart-totals"></canvas></div>
+      </div>
+      <p id="charts-empty" class="empty-state" hidden>Aggiungi qualche spesa per vedere i grafici.</p>
+    </section>
+
+    <!-- ---------- CRONISTORIA ---------- -->
+    <section id="screen-history" class="screen">
+      <header class="topbar topbar--sub">
+        <h1 class="topbar__title">Cronistoria</h1>
+      </header>
+      <ul id="history-list" class="expense-list expense-list--full"></ul>
+      <p id="history-empty" class="empty-state" hidden>Nessuna spesa registrata.</p>
+    </section>
+
+    <!-- ---------- BARRA INFERIORE ---------- -->
+    <nav class="tabbar">
+      <button class="tabbar__btn active" data-screen="home">
+        <span class="tabbar__ico">🏠</span><span>Home</span>
+      </button>
+      <button class="tabbar__btn" data-screen="charts">
+        <span class="tabbar__ico">📈</span><span>Grafici</span>
+      </button>
+      <button class="tabbar__btn" data-screen="history">
+        <span class="tabbar__ico">🕑</span><span>Cronistoria</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- ============== MODALE AGGIUNGI/MODIFICA SPESA ============== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal__head">
+        <button class="modal__cancel" data-close>Annulla</button>
+        <h2 id="modal-title">Nuova spesa</h2>
+        <span class="modal__spacer"></span>
+      </header>
+
+      <form id="expense-form" class="form">
+        <label class="field">
+          <span class="field__label">Chi ha messo la quota</span>
+          <select id="f-pagante" required>
+            <option value="" disabled selected>Seleziona…</option>
+            <option value="Adriano">Adriano</option>
+            <option value="Giulia">Giulia</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Importo (€)</span>
+          <input id="f-importo" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" required />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Descrizione</span>
+          <input id="f-descrizione" type="text" maxlength="100" placeholder="Es. Spesa supermercato" required />
+          <span class="field__counter"><span id="char-count">0</span>/100</span>
+        </label>
+
+        <p id="form-error" class="form-error" hidden></p>
+
+        <button type="submit" id="f-submit" class="btn btn--ok btn--block">OK</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============== TOAST ============== -->
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Librerie (servite localmente: caricamento veloce e funzionano offline) -->
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+
+  <!-- Config + App -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Registrazione service worker (PWA) -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

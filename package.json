@@ -1,0 +1,10 @@
+{
+  "name": "spese-condivise",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spese condivise Adriano & Giulia — PWA + Netlify Function su Netlify Blobs",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

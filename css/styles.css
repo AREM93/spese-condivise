@@ -1,0 +1,387 @@
+/* ============================================================
+   Spese Condivise — Adriano & Giulia
+   Stile mobile-first, ottimizzato per iPad / iPhone
+   ============================================================ */
+
+:root {
+  --indaco: #4f46e5;
+  --indaco-scuro: #4338ca;
+  --rosa: #ec4899;
+  --verde: #16a34a;
+  --verde-bg: #dcfce7;
+  --rosso: #dc2626;
+  --rosso-bg: #fee2e2;
+  --grigio-bg: #f3f4f6;
+  --grigio-card: #ffffff;
+  --testo: #111827;
+  --testo-soft: #6b7280;
+  --bordo: #e5e7eb;
+  --ombra: 0 1px 3px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .04);
+  --r: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--grigio-bg);
+  color: var(--testo);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+button { font-family: inherit; cursor: pointer; }
+h1, h2 { margin: 0; }
+
+/* ---------------- Screens ---------------- */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+.screen--login {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, var(--indaco) 0%, var(--rosa) 100%);
+  padding: 24px;
+}
+.screen--login.active { display: flex; }
+
+.login-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 36px 28px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .25);
+}
+.login-logo {
+  width: 72px; height: 72px;
+  margin: 0 auto 16px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--indaco), var(--rosa));
+  color: #fff;
+  font-weight: 800;
+  font-size: 26px;
+  display: flex; align-items: center; justify-content: center;
+}
+.login-card h1 { font-size: 24px; }
+.login-sub { color: var(--testo-soft); margin: 4px 0 24px; }
+#login-password {
+  width: 100%;
+  padding: 16px;
+  font-size: 18px;
+  text-align: center;
+  border: 2px solid var(--bordo);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  outline: none;
+}
+#login-password:focus { border-color: var(--indaco); }
+.login-error { color: var(--rosso); font-size: 15px; margin: 10px 0 0; }
+
+/* ============================================================
+   APP LAYOUT
+   ============================================================ */
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-bottom: calc(86px + var(--safe-bottom));
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + var(--safe-top)) 18px 14px;
+  background: rgba(243, 244, 246, .92);
+  backdrop-filter: saturate(180%) blur(10px);
+}
+.topbar__title { font-size: 22px; font-weight: 800; }
+.topbar--sub { border-bottom: 1px solid var(--bordo); }
+
+.fab {
+  width: 46px; height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: var(--indaco);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, .4);
+  transition: transform .1s;
+}
+.fab:active { transform: scale(.92); }
+
+/* ---------------- Balances ---------------- */
+.balances {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 6px 18px 14px;
+}
+.balance-card {
+  background: var(--grigio-card);
+  border-radius: var(--r);
+  padding: 16px;
+  box-shadow: var(--ombra);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 5px solid var(--bordo);
+}
+#balance-adriano { border-left-color: var(--indaco); }
+#balance-giulia  { border-left-color: var(--rosa); }
+.balance-card__name { font-weight: 700; font-size: 15px; color: var(--testo-soft); }
+.balance-card__value { font-size: 24px; font-weight: 800; }
+.balance-card__label { font-size: 13px; color: var(--testo-soft); }
+.balance-card.is-credit .balance-card__value { color: var(--verde); }
+.balance-card.is-debt   .balance-card__value { color: var(--rosso); }
+.balance-card.is-even   .balance-card__value { color: var(--testo); }
+
+/* ---------------- Result banner ---------------- */
+.result-banner {
+  margin: 0 18px 18px;
+  padding: 16px;
+  border-radius: var(--r);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+.result-banner--even { background: var(--grigio-card); box-shadow: var(--ombra); }
+.result-banner--debt { background: #eef2ff; color: var(--indaco-scuro); box-shadow: var(--ombra); }
+
+/* ---------------- Nota stato archiviazione ---------------- */
+.storage-note {
+  margin: -8px 18px 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+.storage-note--local {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+.storage-note--online {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+/* ---------------- Sezioni / liste ---------------- */
+.section-head { padding: 0 18px 8px; }
+.section-head h2 { font-size: 17px; color: var(--testo-soft); font-weight: 700; }
+
+.expense-list { list-style: none; margin: 0; padding: 0 18px; }
+.expense-list--full { padding-top: 8px; }
+
+.expense {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--grigio-card);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--ombra);
+}
+.expense__avatar {
+  width: 40px; height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700;
+  background: var(--testo-soft);
+}
+.expense[data-pagante="Adriano"] .expense__avatar { background: var(--indaco); }
+.expense[data-pagante="Giulia"]  .expense__avatar { background: var(--rosa); }
+.expense__main { flex: 1 1 auto; min-width: 0; }
+.expense__desc {
+  font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.expense__meta { font-size: 13px; color: var(--testo-soft); }
+.expense__amount { font-weight: 800; font-size: 17px; white-space: nowrap; }
+.expense__actions { display: flex; gap: 4px; margin-left: 4px; }
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border: none;
+  background: var(--grigio-bg);
+  border-radius: 10px;
+  font-size: 17px;
+  display: flex; align-items: center; justify-content: center;
+}
+.icon-btn:active { transform: scale(.9); }
+.icon-btn--danger { background: var(--rosso-bg); }
+
+.empty-state {
+  text-align: center;
+  color: var(--testo-soft);
+  padding: 30px 18px;
+}
+
+/* ---------------- Grafici ---------------- */
+.chart-block {
+  background: var(--grigio-card);
+  border-radius: var(--r);
+  margin: 14px 18px;
+  padding: 16px;
+  box-shadow: var(--ombra);
+}
+.chart-block h2 { font-size: 16px; margin-bottom: 10px; color: var(--testo-soft); }
+.chart-wrap { position: relative; height: 240px; }
+
+/* ============================================================
+   TABBAR
+   ============================================================ */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  display: flex;
+  background: rgba(255, 255, 255, .96);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-top: 1px solid var(--bordo);
+  padding-bottom: var(--safe-bottom);
+}
+.tabbar__btn {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--testo-soft);
+}
+.tabbar__ico { font-size: 22px; }
+.tabbar__btn.active { color: var(--indaco); font-weight: 700; }
+
+/* ============================================================
+   MODALE
+   ============================================================ */
+.modal { position: fixed; inset: 0; z-index: 50; }
+.modal__backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0, 0, 0, .4);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.modal.open .modal__backdrop { opacity: 1; }
+
+.modal__sheet {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  background: #fff;
+  border-radius: 22px 22px 0 0;
+  padding: 8px 18px calc(24px + var(--safe-bottom));
+  max-width: 760px;
+  margin: 0 auto;
+  transform: translateY(100%);
+  transition: transform .25s ease;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.modal.open .modal__sheet { transform: translateY(0); }
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 16px;
+}
+.modal__head h2 { font-size: 18px; }
+.modal__cancel {
+  border: none; background: none;
+  color: var(--indaco); font-size: 16px;
+  padding: 4px 0;
+}
+.modal__spacer { width: 56px; }
+
+/* ---------------- Form ---------------- */
+.form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; position: relative; }
+.field__label { font-size: 14px; font-weight: 600; color: var(--testo-soft); }
+.field select,
+.field input {
+  width: 100%;
+  padding: 14px;
+  font-size: 17px;
+  border: 2px solid var(--bordo);
+  border-radius: 12px;
+  background: #fff;
+  outline: none;
+  appearance: none;
+}
+.field select:focus,
+.field input:focus { border-color: var(--indaco); }
+.field__counter {
+  position: absolute;
+  right: 2px; bottom: -20px;
+  font-size: 12px;
+  color: var(--testo-soft);
+}
+.form-error { color: var(--rosso); font-size: 14px; margin: 0; }
+
+/* ---------------- Pulsanti ---------------- */
+.btn {
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+}
+.btn--block { width: 100%; }
+.btn--primary { background: var(--indaco); }
+.btn--ok { background: var(--verde); margin-top: 6px; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .6; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 100;
+  background: #111827;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+  max-width: 90vw;
+}
+.toast--success { background: var(--verde); }
+.toast--error { background: var(--rosso); }
+
+/* ============================================================
+   iPad / schermi larghi
+   ============================================================ */
+@media (min-width: 680px) {
+  .chart-wrap { height: 300px; }
+}

@@ -1,0 +1,8 @@
+# Configurazione Netlify (ricostruita).
+# Sito statico senza build + Netlify Function per il database (Netlify Blobs).
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
