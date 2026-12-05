@@ -385,3 +385,59 @@ h1, h2 { margin: 0; }
 @media (min-width: 680px) {
   .chart-wrap { height: 300px; }
 }
+
+/* ============================================================
+   SALDO DEBITO / ANTICIPO
+   ============================================================ */
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  margin: -6px 18px 18px;
+}
+.quick-actions .btn { flex: 1; padding: 13px 10px; font-size: 15px; }
+.btn--settle { background: var(--verde); }
+.btn--ghost {
+  background: var(--grigio-card);
+  color: var(--indaco);
+  box-shadow: var(--ombra);
+  flex: 0 0 auto !important;
+}
+
+/* Selettore del tipo di movimento nella modale */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--grigio-bg);
+  padding: 5px;
+  border-radius: 14px;
+}
+.seg__btn {
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 9px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--testo-soft);
+  line-height: 1.2;
+}
+.seg__btn small { font-weight: 500; font-size: 11px; }
+.seg__btn.active {
+  background: #fff;
+  color: var(--indaco);
+  box-shadow: var(--ombra);
+}
+.form-help {
+  margin: -4px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: var(--indaco-scuro);
+  font-size: 14px;
+}
+
+/* Righe della cronistoria per tipo */
+.expense--saldo { background: #f0fdf4; }
+.expense--saldo .expense__amount { color: var(--verde); }
+.expense--anticipo { background: #fffbeb; }

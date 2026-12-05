@@ -11,6 +11,8 @@ import { getStore } from "@netlify/blobs";
 
 const STORE = "spese";
 const PAGANTI = ["Adriano", "Giulia"];
+// spesa = condivisa al 50% (default) · anticipo = non condivisa · saldo = rimborso del debito
+const TIPI = ["spesa", "anticipo", "saldo"];
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -42,10 +44,12 @@ function validate(body) {
   const pagante = body.pagante;
   const importo = Math.round(Number(body.importo) * 100) / 100;
   const descrizione = String(body.descrizione ?? "").trim();
+  const tipo = body.tipo == null || body.tipo === "" ? "spesa" : body.tipo;
+  if (!TIPI.includes(tipo)) return { error: "Tipo non valido" };
   if (!PAGANTI.includes(pagante)) return { error: "Pagante non valido" };
   if (!Number.isFinite(importo) || importo <= 0) return { error: "Importo non valido" };
   if (!descrizione || descrizione.length > 100) return { error: "Descrizione non valida (1-100 caratteri)" };
-  return { value: { pagante, importo, descrizione } };
+  return { value: { tipo, pagante, importo, descrizione } };
 }
 
 export default async (req) => {

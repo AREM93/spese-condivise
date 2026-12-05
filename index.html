@@ -69,6 +69,10 @@
       </div>
 
       <div id="result-banner" class="result-banner">Caricamento…</div>
+      <div class="quick-actions">
+        <button id="btn-saldo" class="btn btn--settle" hidden>🤝 Salda debito</button>
+        <button id="btn-anticipo" class="btn btn--ghost">💸 Anticipo</button>
+      </div>
       <p id="storage-note" class="storage-note" hidden></p>
 
       <div class="section-head">
@@ -127,9 +131,15 @@
         <span class="modal__spacer"></span>
       </header>
 
-      <form id="expense-form" class="form">
+      <form id="expense-form" class="form" novalidate>
+        <div class="seg" id="f-tipo" role="radiogroup" aria-label="Tipo di movimento">
+          <button type="button" class="seg__btn active" data-tipo="spesa" role="radio">🛒 Spesa<br><small>condivisa</small></button>
+          <button type="button" class="seg__btn" data-tipo="anticipo" role="radio">💸 Anticipo<br><small>non condiviso</small></button>
+          <button type="button" class="seg__btn" data-tipo="saldo" role="radio">🤝 Saldo<br><small>debito</small></button>
+        </div>
+
         <label class="field">
-          <span class="field__label">Chi ha messo la quota</span>
+          <span class="field__label" id="f-pagante-label">Chi ha messo la quota</span>
           <select id="f-pagante" required>
             <option value="" disabled selected>Seleziona…</option>
             <option value="Adriano">Adriano</option>
@@ -142,9 +152,11 @@
           <input id="f-importo" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" required />
         </label>
 
+        <p id="f-help" class="form-help"></p>
+
         <label class="field">
-          <span class="field__label">Descrizione</span>
-          <input id="f-descrizione" type="text" maxlength="100" placeholder="Es. Spesa supermercato" required />
+          <span class="field__label" id="f-descrizione-label">Descrizione</span>
+          <input id="f-descrizione" type="text" maxlength="100" placeholder="Es. Spesa supermercato" />
           <span class="field__counter"><span id="char-count">0</span>/100</span>
         </label>
 

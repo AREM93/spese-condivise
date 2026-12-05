@@ -92,8 +92,22 @@ sono salvati online sullo spazio Netlify.
   che Netlify mette a disposizione gratuitamente per ogni sito, **senza setup**).
 - Il frontend chiama `/api/spese` con `fetch`. Nessuna chiave o segreto nel browser.
 
-Ogni spesa ha: `id`, `pagante` ("Adriano"/"Giulia"), `importo`, `descrizione`
+Ogni voce ha: `id`, `tipo`, `pagante` ("Adriano"/"Giulia"), `importo`, `descrizione`
 (max 100 caratteri), `data`.
+
+### Tipi di movimento
+Ogni voce ha un campo `tipo` (le voci vecchie senza `tipo` valgono come `spesa`):
+
+| Tipo | Quando usarlo | Effetto sul saldo |
+|------|---------------|-------------------|
+| 🛒 **Spesa condivisa** (`spesa`) | Spesa di coppia, divisa al 50% | L'altro deve **metà** dell'importo |
+| 💸 **Anticipo** (`anticipo`) | Uno paga una cosa **solo per l'altro** | L'altro deve **tutto** l'importo |
+| 🤝 **Saldo debito** (`saldo`) | Chi è in debito restituisce soldi (in tutto o in parte) | Il debito si riduce dell'**intero** importo |
+
+Il pulsante **🤝 Salda debito** in Home compare solo quando c'è un debito: apre il
+modulo già compilato con chi deve pagare e l'importo totale, che si può ridurre per
+un saldo parziale (il modulo mostra il debito residuo). I grafici considerano solo
+le spese condivise.
 
 ### Calcolo del saldo
 Si sommano gli anticipi di ciascuno; ogni spesa è divisa al 50%, quindi la quota
@@ -116,7 +130,8 @@ create table if not exists public.spese (
   pagante     text not null check (pagante in ('Adriano', 'Giulia')),
   importo     numeric(10, 2) not null check (importo > 0),
   descrizione text not null check (char_length(descrizione) <= 100),
-  data        timestamptz not null default now()
+  data        timestamptz not null default now(),
+  tipo        text not null default 'spesa' check (tipo in ('spesa', 'anticipo', 'saldo'))
 );
 alter table public.spese enable row level security;
 create policy "Lettura pubblica"      on public.spese for select using (true);

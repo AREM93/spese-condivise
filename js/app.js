@@ -16,6 +16,15 @@
   let supa = null;
   let spese = [];           // tutte le spese, ordinate dalla piu' recente
   let editingId = null;     // id spesa in modifica (o null se nuova)
+  let currentTipo = "spesa"; // tipo selezionato nella modale
+
+  // Tipi di movimento:
+  //   "spesa"    -> spesa condivisa al 50% (default, anche per i dati vecchi senza tipo)
+  //   "anticipo" -> spesa NON condivisa: chi paga anticipa l'intero importo per l'altro
+  //   "saldo"    -> versamento all'altro per estinguere (in tutto o in parte) il debito
+  const TIPI = ["spesa", "anticipo", "saldo"];
+  const tipoOf = (s) => (TIPI.includes(s && s.tipo) ? s.tipo : "spesa");
+  const other = (name) => (name === NAMES.ADRIANO ? NAMES.GIULIA : NAMES.ADRIANO);
   let chartCumulative = null;
   let chartTotals = null;
   let realtimeChannel = null;
@@ -298,20 +307,38 @@
   /* ============================================================
      CALCOLO SALDI
      ============================================================ */
+  // Quanto un movimento sposta il credito di chi paga verso l'altro:
+  //   spesa condivisa -> meta' dell'importo (l'altro deve la sua quota del 50%)
+  //   anticipo / saldo -> l'intero importo
+  function creditOf(s) {
+    const imp = Number(s.importo) || 0;
+    return tipoOf(s) === "spesa" ? imp / 2 : imp;
+  }
+
   function computeBalances() {
-    let totA = 0, totG = 0;
+    let totA = 0, totG = 0; // totale spese CONDIVISE pagate (per i grafici)
+    let creditA = 0;        // credito netto di Adriano verso Giulia
     for (const s of spese) {
       const imp = Number(s.importo) || 0;
-      if (s.pagante === NAMES.ADRIANO) totA += imp;
-      else if (s.pagante === NAMES.GIULIA) totG += imp;
+      const sign = s.pagante === NAMES.ADRIANO ? 1 : s.pagante === NAMES.GIULIA ? -1 : 0;
+      creditA += sign * creditOf(s);
+      if (tipoOf(s) === "spesa") {
+        if (sign > 0) totA += imp;
+        else if (sign < 0) totG += imp;
+      }
     }
-    // Ogni spesa e' condivisa al 50%.
-    // Credito di ciascuno = (quanto ha anticipato) - (sua quota = meta' del totale).
-    const totale = totA + totG;
-    const quota = totale / 2;
-    const saldoA = totA - quota; // >0 credito, <0 debito
-    const saldoG = totG - quota;
+    const saldoA = Math.round(creditA * 100) / 100; // >0 credito, <0 debito
+    const saldoG = -saldoA;
     return { totA, totG, saldoA, saldoG };
+  }
+
+  // Chi deve dare quanto a chi (null se in pari).
+  function currentDebt() {
+    const { saldoA } = computeBalances();
+    if (Math.abs(saldoA) < 0.005) return null;
+    return saldoA > 0
+      ? { debtor: NAMES.GIULIA, creditor: NAMES.ADRIANO, amount: saldoA }
+      : { debtor: NAMES.ADRIANO, creditor: NAMES.GIULIA, amount: -saldoA };
   }
 
   /* ============================================================
@@ -347,6 +374,10 @@
     setBalanceCard("#balance-giulia", saldoG);
 
     const banner = $("#result-banner");
+    const debt = currentDebt();
+    const btnSaldo = $("#btn-saldo");
+    btnSaldo.hidden = !debt;
+    if (debt) btnSaldo.textContent = `🤝 Salda debito`;
     const diff = Math.abs(saldoA); // = meta' della differenza dei totali
     // Mostra prima eventuali problemi di configurazione / connessione.
     if (configProblem || loadError) {
@@ -389,7 +420,8 @@
 
   function expenseRow(s, withActions) {
     const li = document.createElement("li");
-    li.className = "expense";
+    const tipo = tipoOf(s);
+    li.className = "expense expense--" + tipo;
     li.dataset.pagante = s.pagante;
 
     const avatar = document.createElement("div");
@@ -403,7 +435,13 @@
     desc.textContent = s.descrizione || "(senza descrizione)";
     const meta = document.createElement("div");
     meta.className = "expense__meta";
-    meta.textContent = `${s.pagante} · ${fmtData(s.data)}`;
+    if (tipo === "saldo") {
+      meta.textContent = `🤝 Saldo: ${s.pagante} → ${other(s.pagante)} · ${fmtData(s.data)}`;
+    } else if (tipo === "anticipo") {
+      meta.textContent = `💸 Anticipo di ${s.pagante} per ${other(s.pagante)} · ${fmtData(s.data)}`;
+    } else {
+      meta.textContent = `${s.pagante} · ${fmtData(s.data)}`;
+    }
     main.appendChild(desc);
     main.appendChild(meta);
 
@@ -484,7 +522,10 @@
 
   function renderCumulativeChart() {
     // Ordine cronologico crescente
-    const ordered = [...spese].sort((a, b) => new Date(a.data) - new Date(b.data));
+    // Solo le spese condivise (anticipi e saldi non sono spese della coppia).
+    const ordered = spese
+      .filter((s) => tipoOf(s) === "spesa")
+      .sort((a, b) => new Date(a.data) - new Date(b.data));
     const labels = [];
     const dataA = [];
     const dataG = [];
@@ -575,19 +616,99 @@
      ============================================================ */
   const modal = () => $("#modal");
 
-  function openModal(spesa = null) {
-    editingId = spesa ? spesa.id : null;
-    $("#modal-title").textContent = spesa ? "Modifica spesa" : "Nuova spesa";
-    $("#f-submit").textContent = spesa ? "Salva" : "OK";
+  const TIPO_UI = {
+    spesa: {
+      nuovo: "Nuova spesa", modifica: "Modifica spesa",
+      pagante: "Chi ha messo la quota",
+      descr: "Descrizione", placeholder: "Es. Spesa supermercato",
+    },
+    anticipo: {
+      nuovo: "Nuovo anticipo", modifica: "Modifica anticipo",
+      pagante: "Chi anticipa i soldi",
+      descr: "Descrizione", placeholder: "Es. Biglietto treno di Giulia",
+    },
+    saldo: {
+      nuovo: "Salda debito", modifica: "Modifica saldo",
+      pagante: "Chi versa i soldi",
+      descr: "Nota (facoltativa)", placeholder: "Es. Bonifico, contanti…",
+    },
+  };
 
-    $("#f-pagante").value = spesa ? spesa.pagante : "";
-    $("#f-importo").value = spesa ? spesa.importo : "";
+  // defaults: { tipo, pagante, importo } per precompilare una nuova voce
+  function openModal(spesa = null, defaults = {}) {
+    editingId = spesa ? spesa.id : null;
+    $("#f-pagante").value = spesa ? spesa.pagante : defaults.pagante || "";
+    $("#f-importo").value = spesa ? spesa.importo : defaults.importo || "";
     $("#f-descrizione").value = spesa ? spesa.descrizione : "";
+    setTipo(spesa ? tipoOf(spesa) : defaults.tipo || "spesa");
     updateCharCount();
     $("#form-error").hidden = true;
 
     modal().hidden = false;
     requestAnimationFrame(() => modal().classList.add("open"));
+  }
+
+  function setTipo(tipo) {
+    currentTipo = tipo;
+    const ui = TIPO_UI[tipo];
+    $$("#f-tipo .seg__btn").forEach((b) => {
+      const on = b.dataset.tipo === tipo;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    $("#modal-title").textContent = editingId ? ui.modifica : ui.nuovo;
+    $("#f-submit").textContent = editingId ? "Salva" : "OK";
+    $("#f-pagante-label").textContent = ui.pagante;
+    $("#f-descrizione-label").textContent = ui.descr;
+    $("#f-descrizione").placeholder = ui.placeholder;
+    updateHelp();
+  }
+
+  // Spiega in una riga l'effetto del movimento sul saldo.
+  function updateHelp() {
+    const help = $("#f-help");
+    const pag = $("#f-pagante").value;
+    const imp = parseFloat($("#f-importo").value);
+    if (!pag) {
+      help.textContent = {
+        spesa: "Spesa divisa a metà tra Adriano e Giulia.",
+        anticipo: "Spesa NON condivisa: l'altra persona dovrà restituire l'intero importo.",
+        saldo: "Versamento per ridurre o azzerare il debito verso l'altra persona.",
+      }[currentTipo];
+      return;
+    }
+    const alt = other(pag);
+    const val = imp > 0 ? fmtEuro(imp) : "l'importo";
+    if (currentTipo === "spesa") {
+      help.textContent = `Divisa a metà: ${alt} deve ${imp > 0 ? fmtEuro(imp / 2) : "metà dell'importo"} a ${pag}.`;
+    } else if (currentTipo === "anticipo") {
+      help.textContent = `${pag} anticipa ${val} per ${alt}: ${alt} deve restituire tutto.`;
+    } else {
+      // Confronta con il debito attuale (escludendo la voce in modifica).
+      const base = spese.filter((s) => s.id !== editingId);
+      const saved = spese; spese = base;
+      const debt = currentDebt();
+      spese = saved;
+      let txt = `${pag} versa ${val} a ${alt}.`;
+      if (!debt || debt.debtor !== pag) {
+        txt += ` Attenzione: ${pag} non è in debito, questo lo mette a credito.`;
+      } else if (imp > 0) {
+        const resto = Math.round((debt.amount - imp) * 100) / 100;
+        if (Math.abs(resto) < 0.005) txt += " Debito estinto del tutto 🎉";
+        else if (resto > 0) txt += ` Debito residuo: ${fmtEuro(resto)}.`;
+        else txt += ` Supera il debito di ${fmtEuro(-resto)}: ${alt} andrà a debito.`;
+      } else {
+        txt += ` Debito attuale: ${fmtEuro(debt.amount)}.`;
+      }
+      help.textContent = txt;
+    }
+  }
+
+  function openSaldo() {
+    const debt = currentDebt();
+    openModal(null, debt
+      ? { tipo: "saldo", pagante: debt.debtor, importo: debt.amount.toFixed(2) }
+      : { tipo: "saldo" });
   }
 
   function closeModal() {
@@ -603,10 +724,12 @@
   function validateForm() {
     const pagante = $("#f-pagante").value;
     const importo = parseFloat($("#f-importo").value);
-    const descrizione = $("#f-descrizione").value.trim();
+    let descrizione = $("#f-descrizione").value.trim();
+    const tipo = currentTipo;
+    if (tipo === "saldo" && descrizione.length === 0) descrizione = "Saldo debito";
 
     if (pagante !== NAMES.ADRIANO && pagante !== NAMES.GIULIA)
-      return { ok: false, msg: "Seleziona chi ha messo la quota." };
+      return { ok: false, msg: tipo === "spesa" ? "Seleziona chi ha messo la quota." : "Seleziona chi versa i soldi." };
     if (!(importo > 0))
       return { ok: false, msg: "Inserisci un importo maggiore di zero." };
     if (descrizione.length === 0)
@@ -616,7 +739,7 @@
 
     return {
       ok: true,
-      payload: { pagante, importo: Math.round(importo * 100) / 100, descrizione },
+      payload: { tipo, pagante, importo: Math.round(importo * 100) / 100, descrizione },
     };
   }
 
@@ -643,8 +766,14 @@
         await storeInsert(res.payload);
       }
 
+      const wasEdit = !!editingId;
       closeModal();
-      toast(editingId ? "Spesa aggiornata" : "Spesa aggiunta", "success");
+      const msg = {
+        spesa: ["Spesa aggiunta", "Spesa aggiornata"],
+        anticipo: ["Anticipo registrato", "Anticipo aggiornato"],
+        saldo: ["Saldo registrato", "Saldo aggiornato"],
+      }[res.payload.tipo][wasEdit ? 1 : 0];
+      toast(msg, "success");
       await loadSpese();
       goTo("home");
     } catch (err) {
@@ -658,11 +787,12 @@
   }
 
   async function deleteSpesa(spesa) {
-    if (!confirm(`Eliminare la spesa "${spesa.descrizione}" (${fmtEuro(spesa.importo)})?`))
+    const what = { spesa: "la spesa", anticipo: "l'anticipo", saldo: "il saldo" }[tipoOf(spesa)];
+    if (!confirm(`Eliminare ${what} "${spesa.descrizione}" (${fmtEuro(spesa.importo)})?`))
       return;
     try {
       await storeDelete(spesa.id);
-      toast("Spesa eliminata", "success");
+      toast("Movimento eliminato", "success");
       await loadSpese();
     } catch (err) {
       console.error("Errore eliminazione spesa:", err);
@@ -689,6 +819,13 @@
      ============================================================ */
   function bindEvents() {
     $("#btn-add").addEventListener("click", () => openModal());
+    $("#btn-saldo").addEventListener("click", openSaldo);
+    $("#btn-anticipo").addEventListener("click", () => openModal(null, { tipo: "anticipo" }));
+    $$("#f-tipo .seg__btn").forEach((b) =>
+      b.addEventListener("click", () => setTipo(b.dataset.tipo))
+    );
+    $("#f-pagante").addEventListener("change", updateHelp);
+    $("#f-importo").addEventListener("input", updateHelp);
     $("#expense-form").addEventListener("submit", submitForm);
     $("#f-descrizione").addEventListener("input", updateCharCount);
     $$("[data-close]").forEach((el) => el.addEventListener("click", closeModal));
