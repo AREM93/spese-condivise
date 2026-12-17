@@ -52,7 +52,10 @@
     <section id="screen-home" class="screen active">
       <header class="topbar">
         <h1 class="topbar__title">Spese Condivise</h1>
-        <button id="btn-add" class="fab" aria-label="Aggiungi spesa">+</button>
+        <div class="topbar__actions">
+          <button id="btn-export" class="pill-btn" aria-label="Esporta la cronistoria">⬇︎ Esporta</button>
+          <button id="btn-add" class="fab" aria-label="Aggiungi spesa">+</button>
+        </div>
       </header>
 
       <div class="balances">
@@ -167,6 +170,33 @@
     </div>
   </div>
 
+  <!-- ============== MODALE ESPORTA ============== -->
+  <div id="export-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-close-export></div>
+    <div class="modal__sheet" role="dialog" aria-modal="true" aria-labelledby="export-title">
+      <header class="modal__head">
+        <button class="modal__cancel" data-close-export>Annulla</button>
+        <h2 id="export-title">Esporta cronistoria</h2>
+        <span class="modal__spacer"></span>
+      </header>
+      <p class="export-sub" id="export-sub">Tutti i movimenti, dal più vecchio al più recente, con il saldo progressivo.</p>
+      <div class="export-list">
+        <button class="export-opt" data-format="xlsx">
+          <span class="export-opt__ico">📊</span>
+          <span><b>Excel</b><small>File .xlsx con date e importi già formattati</small></span>
+        </button>
+        <button class="export-opt" data-format="pdf">
+          <span class="export-opt__ico">📄</span>
+          <span><b>PDF</b><small>Da stampare o inviare, con riepilogo finale</small></span>
+        </button>
+        <button class="export-opt" data-format="csv">
+          <span class="export-opt__ico">🧾</span>
+          <span><b>CSV</b><small>Testo semplice, per Numbers, Google Fogli, ecc.</small></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ============== TOAST ============== -->
   <div id="toast" class="toast" hidden></div>
 
@@ -176,6 +206,7 @@
 
   <!-- Config + App -->
   <script src="js/config.js"></script>
+  <script src="js/export.js"></script>
   <script src="js/app.js"></script>
 
   <!-- Registrazione service worker (PWA) -->

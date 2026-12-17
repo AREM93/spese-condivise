@@ -801,6 +801,79 @@
   }
 
   /* ============================================================
+     ESPORTAZIONE (Excel / PDF / CSV) — vedi js/export.js
+     ============================================================ */
+  const TIPO_LABEL = { spesa: "Spesa condivisa", anticipo: "Anticipo", saldo: "Saldo debito" };
+
+  // Prepara i dati: ordine cronologico con saldo progressivo di Adriano.
+  function buildReport() {
+    const ordinati = [...spese].sort((a, b) => new Date(a.data) - new Date(b.data));
+    let saldo = 0;
+    const tot = { spesaA: 0, spesaG: 0, anticipoA: 0, anticipoG: 0, saldoA: 0, saldoG: 0 };
+    const righe = ordinati.map((s) => {
+      const tipo = tipoOf(s);
+      const imp = Number(s.importo) || 0;
+      const sign = s.pagante === NAMES.ADRIANO ? 1 : s.pagante === NAMES.GIULIA ? -1 : 0;
+      saldo = Math.round((saldo + sign * creditOf(s)) * 100) / 100;
+      tot[tipo + (sign > 0 ? "A" : "G")] += imp;
+      return {
+        data: new Date(s.data),
+        tipoKey: tipo,
+        tipo: TIPO_LABEL[tipo],
+        pagante: s.pagante,
+        beneficiario: tipo === "spesa" ? "Entrambi (50%)" : other(s.pagante),
+        descrizione: s.descrizione || "",
+        importo: imp,
+        saldo,
+      };
+    });
+    const debt = currentDebt();
+    const situazione = !debt
+      ? "Situazione attuale: siete in pari."
+      : `Situazione attuale: ${debt.debtor} deve dare ${fmtEuro(debt.amount)} a${debt.creditor === NAMES.ADRIANO ? "d" : ""} ${debt.creditor}.`;
+    const riepilogo = [
+      ["Spese condivise pagate da Adriano", tot.spesaA],
+      ["Spese condivise pagate da Giulia", tot.spesaG],
+      ["Anticipi di Adriano per Giulia", tot.anticipoA],
+      ["Anticipi di Giulia per Adriano", tot.anticipoG],
+      ["Saldi versati da Adriano a Giulia", tot.saldoA],
+      ["Saldi versati da Giulia ad Adriano", tot.saldoG],
+      ["Saldo finale Adriano (+ credito / - debito)", saldo],
+    ];
+    return { righe, riepilogo, situazione };
+  }
+
+  const exportModal = () => $("#export-modal");
+  function openExport() {
+    if (spese.length === 0) {
+      toast("Nessun movimento da esportare", "error");
+      return;
+    }
+    $("#export-sub").textContent =
+      `${spese.length} movimenti, dal più vecchio al più recente, con il saldo progressivo.`;
+    exportModal().hidden = false;
+    requestAnimationFrame(() => exportModal().classList.add("open"));
+  }
+  function closeExport() {
+    exportModal().classList.remove("open");
+    setTimeout(() => (exportModal().hidden = true), 200);
+  }
+  async function doExport(formato, btn) {
+    $$(".export-opt").forEach((b) => (b.disabled = true));
+    btn.classList.add("is-busy");
+    try {
+      await window.SpeseExport.esporta(formato, buildReport());
+      closeExport();
+    } catch (err) {
+      console.error("Errore esportazione:", err);
+      toast("Esportazione non riuscita: " + (err.message || err), "error");
+    } finally {
+      $$(".export-opt").forEach((b) => (b.disabled = false));
+      btn.classList.remove("is-busy");
+    }
+  }
+
+  /* ============================================================
      NAVIGAZIONE TRA SCHERMATE
      ============================================================ */
   function goTo(screen) {
@@ -820,6 +893,11 @@
   function bindEvents() {
     $("#btn-add").addEventListener("click", () => openModal());
     $("#btn-saldo").addEventListener("click", openSaldo);
+    $("#btn-export").addEventListener("click", openExport);
+    $$("[data-close-export]").forEach((el) => el.addEventListener("click", closeExport));
+    $$(".export-opt").forEach((b) =>
+      b.addEventListener("click", () => doExport(b.dataset.format, b))
+    );
     $("#btn-anticipo").addEventListener("click", () => openModal(null, { tipo: "anticipo" }));
     $$("#f-tipo .seg__btn").forEach((b) =>
       b.addEventListener("click", () => setTipo(b.dataset.tipo))
@@ -834,6 +912,7 @@
     );
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !modal().hidden) closeModal();
+      if (e.key === "Escape" && !exportModal().hidden) closeExport();
     });
   }
 

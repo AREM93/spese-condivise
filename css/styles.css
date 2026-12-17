@@ -441,3 +441,40 @@ h1, h2 { margin: 0; }
 .expense--saldo { background: #f0fdf4; }
 .expense--saldo .expense__amount { color: var(--verde); }
 .expense--anticipo { background: #fffbeb; }
+
+/* ============================================================
+   ESPORTA
+   ============================================================ */
+.topbar__actions { display: flex; align-items: center; gap: 10px; }
+.pill-btn {
+  border: none;
+  background: var(--grigio-card);
+  color: var(--indaco);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  box-shadow: var(--ombra);
+}
+.pill-btn:active { transform: scale(.95); }
+
+.export-sub { margin: -6px 0 14px; color: var(--testo-soft); font-size: 14px; }
+.export-list { display: flex; flex-direction: column; gap: 10px; }
+.export-opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  border: 2px solid var(--bordo);
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 16px;
+  color: var(--testo);
+}
+.export-opt b { display: block; }
+.export-opt small { display: block; color: var(--testo-soft); font-size: 13px; }
+.export-opt__ico { font-size: 28px; }
+.export-opt:active { border-color: var(--indaco); }
+.export-opt:disabled { opacity: .5; }
+.export-opt.is-busy { opacity: 1; border-color: var(--indaco); }

@@ -2,15 +2,18 @@
    Quando sei online vince sempre l'ultima versione pubblicata
    (così aggiornamenti a config.js / app.js sono subito attivi);
    offline si usa la copia in cache. I dati Supabase restano online. */
-const CACHE = "spese-condivise-v5";
+const CACHE = "spese-condivise-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./css/styles.css",
   "./js/config.js",
+  "./js/export.js",
   "./js/app.js",
   "./vendor/supabase.js",
   "./vendor/chart.umd.min.js",
+  "./vendor/jspdf.umd.min.js",
+  "./vendor/jspdf.plugin.autotable.min.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
